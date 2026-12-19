@@ -6,7 +6,8 @@
   <title>BAHEEJ Residence · Vue 3D Plan Model</title>
   <style>
     *{box-sizing:border-box}html,body,#app{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,Arial,sans-serif}body{background:#dfe7ed;color:#17212b}
-    canvas{display:block}.panel{position:fixed;z-index:5;top:16px;left:16px;width:min(360px,calc(100vw - 32px));padding:16px;border-radius:16px;background:rgba(15,25,35,.92);color:#fff;box-shadow:0 14px 36px #0004}.panel h1{margin:0 0 4px;font-size:18px}.panel p{margin:7px 0;color:#b9c8d4;font-size:12px;line-height:1.4}.badge{display:inline-block;margin:5px 4px 0 0;padding:4px 8px;border-radius:999px;background:#274c63;color:#ccecff;font-size:11px}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.controls button{border:1px solid #49677c;background:#1d3443;color:#e9f6ff;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:12px}.controls button.active{background:#3f94bd;border-color:#80d5ff}.error{color:#ffb0b0!important;display:block}.legend{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px;color:#c5d1da}.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+    canvas{display:block;width:100%;height:100%}.panel{position:fixed;z-index:5;top:16px;left:16px;width:min(360px,calc(100vw - 32px));padding:16px;border-radius:16px;background:rgba(15,25,35,.94);color:#fff;box-shadow:0 14px 36px #0004}.panel h1{margin:0 0 4px;font-size:18px}.panel p{margin:7px 0;color:#b9c8d4;font-size:12px;line-height:1.4}.status{color:#9fe3b1!important;font-weight:600}.badge{display:inline-block;margin:5px 4px 0 0;padding:4px 8px;border-radius:999px;background:#274c63;color:#ccecff;font-size:11px}.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.controls button{border:1px solid #49677c;background:#1d3443;color:#e9f6ff;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12px;touch-action:manipulation}.controls button.active{background:#3f94bd;border-color:#80d5ff}.error{color:#ffb0b0!important;display:block}.legend{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px;color:#c5d1da}.legend span:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;background:var(--c)}
+    @media (max-width:700px){.panel{top:8px;left:8px;width:calc(100vw - 16px);padding:12px;border-radius:12px}.panel h1{font-size:15px}.panel p{font-size:11px}.controls{gap:5px}.controls button{flex:1 1 30%;padding:9px 5px;font-size:11px}.legend{font-size:10px}}
   </style>
 </head>
 <body>
@@ -22,6 +23,7 @@
         <button :class="{active:cutaway}" @click="cutaway=!cutaway">Cutaway</button>
         <button @click="resetCamera">Reset camera</button>
       </div>
+      <p class="status">{{status}}</p>
       <p>Drag to orbit · scroll to zoom · right-drag to pan</p>
       <div class="legend"><span style="--c:#d7c7ae">walls</span><span style="--c:#a9c8d8">windows</span><span style="--c:#d09a62">stairs</span><span style="--c:#91ad7b">terrace/sit-out</span></div>
       <p v-if="error" class="error">{{error}}</p>
@@ -43,7 +45,7 @@
       ['Bedroom 3',.1,7.1,3.9,3.0,'ff'],['Toilet',4.0,7.7,1.8,2.4,'wet'],['Open terrace',5.8,7.0,4.2,3.2,'terrace'],['Bedroom 4',7.4,4.2,3.6,2.8,'ff'],['Toilet',10.2,7.0,1.8,2.1,'wet'],['Balcony',10.0,1.0,2.3,2.8,'out'],['Stair landing',.6,4.0,3.4,2.8,'stair']
     ];
     const app=createApp({setup(){
-      const view=ref('both'),cutaway=ref(false),error=ref(''); let scene,camera,renderer,controls,root,groups={};
+      const view=ref('both'),cutaway=ref(false),error=ref(''),status=ref('Preparing the 3D model…'); let scene,camera,renderer,controls,root,groups={};
       const colors={gf:0xd7c7ae,ff:0xcbbf9f,wet:0xb9c9d2,out:0x91ad7b,terrace:0x9bad89,stair:0xd09a62};
       function mat(c,rough=.8){return new THREE.MeshStandardMaterial({color:c,roughness:rough,metalness:.02})}
       function box(g,x,y,z,w,d,h,c,transparent=false){const m=mat(c);if(transparent){m.transparent=true;m.opacity=.35}const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x+w/2,z+h/2,y+d/2);o.castShadow=o.receiveShadow=true;g.add(o);return o}
@@ -55,12 +57,25 @@
         if(type==='stair'){for(let i=0;i<9;i++)box(g,x+.25+i*.12,y+.3,z+.16+i*.16,3.0,.55,.16,colors.stair)}
         if(type!=='out'&&type!=='terrace') label(g,n,x+w/2,z+h+.08,y+d/2); else label(g,n,x+w/2,z+.25,y+d/2);
       }); return g}
-      function create(){scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef2);camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(18,16,19);renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x526273,2.2));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(12,22,10);sun.castShadow=true;scene.add(sun);const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x78996f));ground.rotation.x=-Math.PI/2;ground.position.set(6,-.5,5);ground.receiveShadow=true;scene.add(ground);root=new THREE.Group();root.rotation.y=0;scene.add(root);groups={};buildFloor('ground',roomsGF,0);buildFloor('first',roomsFF,3.05);controls=new OrbitControls(camera,renderer.domElement);controls.target.set(5.8,3,5);controls.enableDamping=true;controls.dampingFactor=.07;animate();}
+      function addExteriorDetails(){
+        const g=new THREE.Group();g.name='exterior-details';root.add(g);
+        // Front entry steps and sit-out columns make the plan readable as a house, not floating rooms.
+        for(let i=0;i<4;i++) box(g,7.35,-.85-i*.22,0,2.7,.22,.16+i*.02,0xb7a48d);
+        box(g,7.35,-.3,0, .16,.16,2.8,0xe6e0d7); box(g,9.89,-.3,0,.16,.16,2.8,0xe6e0d7);
+        // First-floor balcony slab, parapet and posts.
+        box(g,9.9,.75,3.05,2.55,2.9,.16,0x9bad89);
+        box(g,9.9,.75,3.05,2.55,.12,1.0,0xd7c7ae); box(g,9.9,3.43,3.05,2.55,.12,1.0,0xd7c7ae);
+        for(let i=0;i<5;i++) box(g,10.05+i*.55,.78,3.05,.06,2.5,.85,0x6d7f89);
+        // Simple terrace parapet keeps the upper mass visually complete.
+        box(g,5.65,6.9,3.05,4.35,.12,1.0,0xd7c7ae); box(g,5.65,10.0,3.05,4.35,.12,1.0,0xd7c7ae);
+      }
+      function fitCamera(){const bounds=new THREE.Box3().setFromObject(root);const center=bounds.getCenter(new THREE.Vector3());const size=bounds.getSize(new THREE.Vector3());const radius=Math.max(size.x,size.y,size.z);camera.near=Math.max(.1,radius/100);camera.far=radius*20;camera.position.set(center.x+radius*1.35,center.y+radius*.95,center.z+radius*1.35);camera.updateProjectionMatrix();controls.target.copy(center);controls.update()}
+      function create(){scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef2);camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x526273,2.6));const sun=new THREE.DirectionalLight(0xffffff,3.2);sun.position.set(12,22,10);sun.castShadow=true;scene.add(sun);const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x78996f));ground.rotation.x=-Math.PI/2;ground.position.set(6,-.5,5);ground.receiveShadow=true;scene.add(ground);root=new THREE.Group();scene.add(root);groups={};buildFloor('ground',roomsGF,0);buildFloor('first',roomsFF,3.05);addExteriorDetails();controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;fitCamera();apply();status.value='3D model ready · drag, zoom and use the floor controls';animate();}
       function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer)renderer.render(scene,camera)}
-      function resetCamera(){camera.position.set(18,16,19);controls.target.set(5.8,3,5);controls.update()}
+      function resetCamera(){fitCamera()}
       function setView(v){view.value=v;apply()}
       function apply(){if(!groups.ground)return;groups.ground.visible=view.value!=='first';groups.first.visible=view.value!=='ground';groups.ground.children.forEach(o=>{if(cutaway.value&&o.type==='Mesh'&&o.position.y>1.5)o.visible=false});groups.first.children.forEach(o=>{if(cutaway.value&&o.type==='Mesh'&&o.position.y>4.55)o.visible=false})}
-      onMounted(()=>{try{create();watch([view,cutaway],apply)}catch(e){error.value=e.message}});return{view,cutaway,error,setView,resetCamera}
+      onMounted(()=>{try{create();watch([view,cutaway],apply);addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);fitCamera()})}catch(e){status.value='3D model could not start';error.value=e.message}});return{view,cutaway,error,status,setView,resetCamera}
     }});app.mount('#app');
   </script>
 </body>
