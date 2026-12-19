@@ -1,0 +1,32 @@
+newmtl wall
+Kd 0.78 0.76 0.7
+Ka .1 .1 .1
+
+newmtl slab_gf
+Kd 0.5 0.53 0.57
+Ka .1 .1 .1
+
+newmtl slab_ff
+Kd 0.58 0.6 0.63
+Ka .1 .1 .1
+
+newmtl site
+Kd 0.25 0.42 0.2
+Ka .1 .1 .1
+
+newmtl glass
+Kd 0.08 0.35 0.55
+Ka .1 .1 .1
+
+newmtl stair
+Kd 0.55 0.36 0.2
+Ka .1 .1 .1
+
+newmtl metal
+Kd 0.12 0.14 0.16
+Ka .1 .1 .1
+
+newmtl roof
+Kd 0.42 0.16 0.1
+Ka .1 .1 .1
+
