@@ -71,7 +71,7 @@
         box(g,5.65,6.9,3.05,4.35,.12,1.0,0xd7c7ae); box(g,5.65,10.0,3.05,4.35,.12,1.0,0xd7c7ae);
       }
       function addFurniture(){
-        const g=new THREE.Group();g.name='furniture';root.add(g);
+        const g=new THREE.Group();g.name='furniture';root.add(g);groups.furniture=g;
         const wood=0x8b5e3c, fabric=0x55758a, white=0xf1eee7, dark=0x4b3c34;
         function bed(x,y,z=0){box(g,x,y,z+.18,2.2,1.55,.24,white);box(g,x,y+1.35,z+.42,2.2,.12,1.0,wood);box(g,x+.18,y+.18,z+.43,.72,.46,.08,0xd7e2ea);box(g,x+1.28,y+.18,z+.43,.72,.46,.08,0xd7e2ea);}
         function sofa(x,y){box(g,x,y,.2,2.5,.75,.45,fabric);box(g,x,y+.62,.65,2.5,.14,.8,fabric);box(g,x-.12,y,.2,.14,.75,.45,fabric);box(g,x+2.48,y,.2,.14,.75,.45,fabric);}
@@ -86,7 +86,7 @@
         box(g,.55,4.92,1.38,3.95,.12,.12,wood);
       }
       function addOpeningsAndFinishes(){
-        const g=new THREE.Group();g.name='doors-windows-finishes';root.add(g);
+        const g=new THREE.Group();g.name='doors-windows-finishes';root.add(g);groups['doors-windows-finishes']=g;
         const door=0x6f4936, frame=0xf4efe6, glass=0x8ec7dc;
         function doorUnit(x,y,z=0){box(g,x,y,z, .9,.08,2.1,door);box(g,x-.06,y-.03,z,.06,.14,2.18,frame);box(g,x+.9,y-.03,z,.06,.14,2.18,frame);box(g,x-.06,y-.03,z+2.1,1.02,.14,.06,frame);}
         function windowUnit(x,y,z=0,w=1.25,h=1.2){const m=box(g,x,y,z+1.0,w,.06,h,glass,true);m.material.opacity=.5;box(g,x-.04,y-.04,z+1.0,.05,.14,h,frame);box(g,x+w-.01,y-.04,z+1.0,.05,.14,h,frame);box(g,x-.04,y-.04,z+1.0,w+.08,.14,.05,frame);box(g,x-.04,y-.04,z+1.0+h-.05,w+.08,.14,.05,frame);}
@@ -101,9 +101,9 @@
       function fitCamera(){const bounds=new THREE.Box3().setFromObject(root);const center=bounds.getCenter(new THREE.Vector3());const size=bounds.getSize(new THREE.Vector3());const radius=Math.max(size.x,size.y,size.z);camera.near=Math.max(.1,radius/100);camera.far=radius*20;camera.position.set(center.x+radius*1.35,center.y+radius*.95,center.z+radius*1.35);camera.updateProjectionMatrix();controls.target.copy(center);controls.update()}
       function create(){scene=new THREE.Scene();scene.background=new THREE.Color(0xe8eef2);camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,.1,500);camera.position.set(18,16,19);renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.enabled=true;document.body.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight(0xffffff,0x526273,2.6));const sun=new THREE.DirectionalLight(0xffffff,3.2);sun.position.set(12,22,10);sun.castShadow=true;scene.add(sun);const ground=new THREE.Mesh(new THREE.PlaneGeometry(70,70),mat(0x78996f));ground.rotation.x=-Math.PI/2;ground.position.set(6,-.5,5);ground.receiveShadow=true;scene.add(ground);root=new THREE.Group();scene.add(root);groups={};buildFloor('ground',roomsGF,0);buildFloor('first',roomsFF,3.05);addExteriorDetails();addFurniture();addOpeningsAndFinishes();controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;fitCamera();apply();status.value='3D model ready · doors, windows, furniture and floor controls included';animate();}
       function animate(){requestAnimationFrame(animate);if(controls)controls.update();if(renderer)renderer.render(scene,camera)}
-      function resetCamera(){fitCamera()}
+      function resetCamera(){view.value='both';cutaway.value=false;fitCamera();apply()}
       function setView(v){view.value=v;apply()}
-      function apply(){if(!groups.ground)return;groups.ground.visible=view.value!=='first';groups.first.visible=view.value!=='ground';if(groups.furniture)groups.furniture.children.forEach(o=>{const floor=o.position.y>2.5?'first':'ground';o.visible=view.value==='both'||view.value===floor});if(groups['doors-windows-finishes'])groups['doors-windows-finishes'].children.forEach(o=>{const floor=o.position.y>3.8?'first':'ground';o.visible=view.value==='both'||view.value===floor});groups.ground.children.forEach(o=>{if(cutaway.value&&o.type==='Mesh'&&o.position.y>1.5)o.visible=false});groups.first.children.forEach(o=>{if(cutaway.value&&o.type==='Mesh'&&o.position.y>4.55)o.visible=false})}
+      function apply(){if(!groups.ground)return;groups.ground.visible=view.value!=='first';groups.first.visible=view.value!=='ground';if(groups.furniture)groups.furniture.children.forEach(o=>{const floor=o.position.y>2.5?'first':'ground';o.visible=view.value==='both'||view.value===floor});if(groups['doors-windows-finishes'])groups['doors-windows-finishes'].children.forEach(o=>{const floor=o.position.y>3.8?'first':'ground';o.visible=view.value==='both'||view.value===floor});groups.ground.children.forEach(o=>{let visible=view.value!=='first';if(cutaway.value&&o.type==='Mesh'&&o.position.y>1.5)visible=false;o.visible=visible});groups.first.children.forEach(o=>{let visible=view.value!=='ground';if(cutaway.value&&o.type==='Mesh'&&o.position.y>4.55)visible=false;o.visible=visible})}
       onMounted(()=>{try{create();watch([view,cutaway],apply);addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);fitCamera()})}catch(e){status.value='3D model could not start';error.value=e.message}});return{view,cutaway,error,status,setView,resetCamera}
     }});app.mount('#app');
   </script>
